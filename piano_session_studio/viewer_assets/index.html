@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piano Session Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Session Playback</p>
+        <h1 id="session-title">Piano Session</h1>
+        <p id="session-summary" class="summary">Loading your performance...</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-label">Duration</span>
+          <strong id="duration-stat">0.0s</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Notes</span>
+          <strong id="note-count-stat">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Range</span>
+          <strong id="range-stat">A0-C8</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="viewer-panel">
+      <section class="controls">
+        <div class="button-row">
+          <button id="play-pause-button" class="control-button primary">Play</button>
+          <button id="restart-button" class="control-button">Replay</button>
+          <button id="mute-button" class="control-button subtle">Mute</button>
+        </div>
+        <div class="control-grid">
+          <label class="selector-field">
+            <span class="timeline-label">Speed</span>
+            <select id="speed-select" class="control-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </label>
+          <label class="selector-field">
+            <span class="timeline-label">Note Labels</span>
+            <select id="note-language-select" class="control-select" aria-label="Note naming language">
+              <option value="english" selected>English: C D E</option>
+              <option value="french">Français: Do Ré Mi</option>
+            </select>
+          </label>
+        </div>
+        <label class="timeline">
+          <span class="timeline-label">Playhead</span>
+          <input id="playhead-slider" type="range" min="0" max="0" step="0.01" value="0">
+          <div class="timeline-times">
+            <span id="current-time">0.00s</span>
+            <span id="total-time">0.00s</span>
+          </div>
+        </label>
+      </section>
+
+      <section class="stage-shell">
+        <canvas id="visualizer-canvas" aria-label="Piano roll visualizer"></canvas>
+        <div id="keyboard" class="keyboard" aria-label="Virtual piano keyboard"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <p>No playable notes were found in this session.</p>
+        </div>
+      </section>
+
+      <section class="score-panel">
+        <div class="score-copy">
+          <p class="eyebrow">Sheet Preview</p>
+          <h2 class="score-title">Approximate Piano Score</h2>
+          <p id="score-summary" class="score-summary">
+            A staff-style rendering of the transcribed session. It is timing-faithful, though lighter than full engraved sheet music.
+          </p>
+        </div>
+        <div id="score-sheet" class="score-sheet" aria-label="Piano score preview"></div>
+      </section>
+    </main>
+  </div>
+
+  <script id="session-data" type="application/json">__SESSION_DATA__</script>
+  <script src="session-data.js"></script>
+  <script src="viewer_core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

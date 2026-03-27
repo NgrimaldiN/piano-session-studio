@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "piano-session-studio"
+version = "0.1.0"
+description = "Standalone piano session recorder and browser visualizer built around Transkun."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Ines" }
+]
+dependencies = [
+  "transkun>=2.0.1",
+  "sounddevice",
+  "pretty_midi",
+]
+
+[project.scripts]
+piano-session-listen = "piano_session_studio.live:main"
+piano-session-viewer = "piano_session_studio.visualizer:main"
+
+[tool.setuptools]
+packages = ["piano_session_studio", "piano_session_studio.viewer_assets"]
+
+[tool.setuptools.package-data]
+"piano_session_studio.viewer_assets" = ["*.html", "*.js", "*.css"]

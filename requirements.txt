@@ -1,0 +1,3 @@
+transkun>=2.0.1
+sounddevice
+pretty_midi
