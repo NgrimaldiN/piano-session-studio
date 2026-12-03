@@ -1,78 +1,95 @@
 # Piano Session Studio
 
-Piano Session Studio is a standalone repo for recording piano takes, transcribing them to MIDI, and generating a browser viewer with playback, speed controls, French/English note labels, and a staff-style score preview.
+Record yourself playing piano, transcribe the take to MIDI, and replay it in a browser viewer. Built for checking what you actually played.
 
-This repo is separate from upstream projects. It keeps its own git history and uses upstream tools as dependencies rather than as the repo history itself.
+![The viewer playing back a two-hand take: falling notes over the keyboard, with the sounding keys lit](docs/screenshots/viewer-playback.png)
 
 ## What it does
 
-- Record a live take from your microphone with a start/stop flow
-- Transcribe the take to MIDI using `transkun`
-- Generate a browser viewer with:
-  - sampled piano playback when donor samples are available
-  - harmonic release tails
-  - replay and speed controls
-  - English / French note naming
-  - a staff-style score preview
+- Records a take from your microphone: press Enter to start, Enter to stop.
+- Transcribes it to MIDI with [Transkun](https://github.com/Yujia-Yan/Transkun).
+- Prints the detected notes, grouping near-simultaneous notes as chords.
+- Generates a self-contained HTML viewer with:
+  - falling notes over a virtual piano keyboard whose keys light up as they play
+  - play, replay, mute and speed controls (0.5x to 2x)
+  - English (C D E) or French (Do Ré Mi) note names
+  - an approximate staff-style score
+  - real piano samples when available, otherwise a synthesized preview
+- Can also build the viewer from any existing MIDI file.
+- Without `--session`, it runs a live mode that transcribes the microphone in short chunks and prints notes as you play.
+
+![The staff-style score preview at the bottom of the viewer](docs/screenshots/viewer-score.png)
 
 ## Install
 
-Create a virtual environment and install requirements:
+Requires Python 3.10+.
 
 ```bash
+git clone https://github.com/NgrimaldiN/piano-session-studio.git
+cd piano-session-studio
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-If you already have a local `transkun` clone next to this repo, the runtime will find it automatically. Otherwise install `transkun` from pip inside the environment.
+This installs `transkun`, `sounddevice` and `pretty_midi`. The default Transkun model weights ship with the `transkun` package.
 
-## Optional Better Piano Samples
+If `transkun` is not installed, the code also looks for a clone at `../transkun`, `vendor/transkun`, or the path in `PIANO_SESSION_TRANSKUN_PATH`.
 
-For more natural playback, place a donor sample repo at:
+### Optional: real piano samples
 
-```text
-../audio-reference/tonejs-piano/audio
-```
+For more natural playback, point the viewer to a local copy of the `@tonejs/piano` sample folder (Salamander Grand Piano). It looks in this order:
 
-or point the viewer to another sample source with:
+1. `PIANO_SESSION_SAMPLE_SOURCE=/absolute/path/to/audio`
+2. `third_party/tonejs-piano/audio` in this repo
+3. `../audio-reference/tonejs-piano/audio`
 
-```bash
-export PIANO_SESSION_SAMPLE_SOURCE="/absolute/path/to/audio"
-```
+Only the samples a take needs are copied into its viewer folder. Without samples, the viewer uses a synthesized preview.
 
-If no donor samples are found, the viewer still works and falls back to the lightweight synthesized preview.
+## Usage
 
-## Record A Take
+Record a take:
 
 ```bash
-cd /Users/ines/Nicolas/Note-recognizer/piano-session-studio
-.venv/bin/python live_listen.py --session --output-midi take.mid --viewer-dir viewer-output/latest-session
+.venv/bin/python live_listen.py --session --output-midi take.mid
 ```
 
-When the run finishes it writes:
+This writes:
 
-- a stable viewer path in `viewer-output/latest-session/`
-- a fresh timestamped snapshot in `viewer-output/session-history/`
+- `viewer-output/latest-session/index.html` (overwritten each time, change with `--viewer-dir`)
+- a timestamped snapshot in `viewer-output/session-history/`
 
-Open the fresh snapshot path when your browser tends to reuse an old `file://` tab.
+Open the snapshot if your browser keeps showing an old `file://` tab.
 
-## Generate A Viewer From MIDI
+Build a viewer from a MIDI file:
 
 ```bash
-cd /Users/ines/Nicolas/Note-recognizer/piano-session-studio
 .venv/bin/python generate_viewer.py take.mid viewer-output/demo --title "My Take"
 ```
 
+Without an output folder, it writes to `<midi-name>-viewer/` next to the MIDI file.
+
+Useful options for `live_listen.py`:
+
+- `--list-devices` and `--input-device <id or name>` to pick a microphone
+- `--device cpu|cuda|mps` for the inference device (default `cpu`)
+- `--no-viewer` to skip the viewer
+- `--viewer-title "..."` to set the viewer title
+
+Run `.venv/bin/python live_listen.py --help` for the full list.
+
+`pip install -e .` also installs both tools as `piano-session-listen` and `piano-session-viewer`.
+
 ## Tests
 
-Python tests:
-
 ```bash
-python -m unittest discover -s tests
-```
-
-Viewer-core JS tests:
-
-```bash
+.venv/bin/python -m unittest discover -s tests
 node --test tests/test_viewer_core.js
 ```
+
+## Credits
+
+Transkun does the transcription. Playback samples come from `@tonejs/piano` and the Salamander Grand Piano. See [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
